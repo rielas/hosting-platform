@@ -7,6 +7,11 @@
 - As a security engineer, I want Kubernetes resources to be checked in runtime, so that system stays compliant with security policies even if resources were created outside of the webservice
 - As a security engineer, I want to have mTLS between services, so that zero-trust security model is enforced
 
+# What options are we taking off the table that I’d consider in a real situation?
+
+- Using ready-to-use solutions like *Spotify Backstage* or *Rancher*
+- Use Helmcharts and helm repository for validation and app management
+
 # Core Principles
 
 
@@ -14,6 +19,11 @@
 - Templating
 - Versioning
 - Drift Detection
+
+# Repository
+
+- Can be in-cluster CRD.
+- SQL DB. Familiar for developers, easier to implement complex queries, can be used for audit logs
 
 # mTLS
 - Implemented on LinkerD
@@ -51,6 +61,9 @@ POST /users -> UserId
 }
 
 GET /users/me/certificate -> Certificate
+{
+    publicKey: base64(string),
+}
 
 PUT /authorizationpolicies -> AuthorizationPolicyId
 {
@@ -75,8 +88,18 @@ PATCH /resources/{id}
 DELETE /resources/{id}
 ```
 
-![Linkerd mTLS](scheme.tldr)
+# Requesting Certificates for User Identities
+
+User identity: `alice.users.serviceaccount.identity.linkerd.cluster.local`
+Resources Service creates Certificate CRD, which is picked up by cert-manager and certificate is issued for the user. Resource Service then allows user to download the certificate and use it for mTLS authentication.
+
+# Architecture
+
+[tldraw](https://www.tldraw.com/f/WKUKsfj5ciC5WQz69rYke?d=v-809.-953.2410.1393.j5BObDYI3OpuzwwSYyqnw)
 
 ## Links
+- https://cert-manager.io/docs/usage/certificaterequest/
 - https://linkerd.io/2-edge/tasks/adding-non-kubernetes-workloads/
 - https://cert-manager.io/docs/installation/
+
+![Linkerd mTLS](scheme.tldr)
